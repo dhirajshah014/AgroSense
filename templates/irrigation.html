@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block title %}Smart Irrigation Planner{% endblock %}
+
+{% block content %}
+<div class="glass-panel" style="max-width: 900px; margin: 0 auto; padding: 2rem;">
+    <h2 class="card-title"><i class="fa-solid fa-faucet-drip card-icon"></i> Smart Irrigation Planner</h2>
+    <p class="card-desc">Generate a customized 7-day irrigation schedule based on real-time weather and crop needs.</p>
+
+    <form id="irrigationForm" class="mt-4">
+        <div class="row" style="display: flex; gap: 1rem;">
+            <div class="form-group" style="flex: 1;">
+                <label class="form-label">Crop Type</label>
+                <select class="form-control" name="crop" required>
+                    <option value="Maize">Maize</option>
+                    <option value="Rice">Rice</option>
+                    <option value="Wheat">Wheat</option>
+                    <option value="Tomato">Tomato</option>
+                    <option value="Cotton">Cotton</option>
+                </select>
+            </div>
+            <div class="form-group" style="flex: 1;">
+                <label class="form-label">Soil Type</label>
+                <select class="form-control" name="soil" required>
+                    <option value="Loamy">Loamy (Balanced)</option>
+                    <option value="Sandy">Sandy (Drains Fast)</option>
+                    <option value="Clay">Clay (Retains Water)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">Current Soil Moisture (%)</label>
+            <input type="number" class="form-control" name="moisture" placeholder="e.g. 40" min="0" max="100" required>
+            <small style="color: var(--text-muted);">Estimate if sensor not available (Dry: <30%, Moist: 30-60%, Wet:>
+                    60%)</small>
+        </div>
+
+        <button type="submit" class="btn-primary">Generate Schedule</button>
+    </form>
+
+    <div id="result" class="result-box">
+        <h3>Irrigation Schedule</h3>
+        <p id="advice" style="margin-bottom: 1rem; font-weight: 500;"></p>
+
+        <div class="schedule-grid" id="scheduleGrid"
+            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 1rem;">
+            <!-- Schedule items will be injected here -->
+        </div>
+        <button id="downloadBtn" class="btn-primary"
+            style="margin-top: 1rem; background: var(--accent-blue); width: auto;">
+            <i class="fa-solid fa-file-pdf"></i> Download Report
+        </button>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.getElementById('irrigationForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const formData = new FormData(e.target);
+        const data = Object.fromEntries(formData.entries());
+
+        try {
+            const response = await fetch('/api/smart-irrigation', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            const result = await response.json();
+
+            const resultBox = document.getElementById('result');
+            const grid = document.getElementById('scheduleGrid');
+
+            if (result.success) {
+                document.getElementById('advice').innerText = result.advice;
+
+                grid.innerHTML = result.schedule.map(day => `
+                <div class="glass-panel" style="padding: 1rem; text-align: center; border: ${day.action === 'Water' ? '1px solid var(--accent-blue)' : '1px solid transparent'}">
+                    <div style="font-size: 0.9rem; color: var(--text-muted);">${day.day}</div>
+                    <div style="font-size: 1.2rem; font-weight: 600; margin: 0.5rem 0; color: ${day.action === 'Water' ? 'var(--accent-blue)' : 'var(--text-light)'}">
+                        ${day.action}
+                    </div>
+                    ${day.amount ? `<div style="font-size: 0.8rem;">${day.amount}</div>` : ''}
+                    <div style="font-size: 0.8rem; margin-top: 0.5rem; opacity: 0.8;">
+                        <i class="fa-solid ${day.weather_icon}"></i> ${day.temp}°C
+                    </div>
+                </div>
+            `).join('');
+
+                resultBox.classList.add('show');
+
+                // Handle Download
+                document.getElementById('downloadBtn').onclick = async () => {
+                    // Format schedule for report
+                    let scheduleText = result.schedule.map(d => `${d.day}: ${d.action} ${d.amount} (${d.temp}°C)`).join('\n');
+
+                    const reportData = {
+                        report_type: 'Smart Irrigation Plan',
+                        data: { ...data, 'Schedule Summary': 'See advice section for details' },
+                        advice: result.advice + '\n\nWeekly Schedule:\n' + scheduleText
+                    };
+
+                    try {
+                        const res = await fetch('/api/download-report', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(reportData)
+                        });
+
+                        if (res.ok) {
+                            const blob = await res.blob();
+                            const url = window.URL.createObjectURL(blob);
+                            const a = document.createElement('a');
+                            a.href = url;
+                            a.download = 'Irrigation_Plan.pdf';
+                            document.body.appendChild(a);
+                            a.click();
+                            a.remove();
+                        }
+                    } catch (err) {
+                        console.error('Download failed', err);
+                    }
+                };
+            } else {
+                document.getElementById('advice').innerHTML = `<span style="color: #e74c3c;">Error: ${result.error}</span>`;
+                resultBox.classList.add('show');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    });
+</script>
+{% endblock %}

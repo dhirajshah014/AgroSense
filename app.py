@@ -2,7 +2,10 @@ from flask import Flask, render_template, request, jsonify
 import joblib
 import numpy as np
 import os
+import os
 from models.prediction_models import PredictionModels
+from utils.pdf_generator import create_report
+from flask import send_file
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'your-secret-key-here'
@@ -26,6 +29,103 @@ def about():
 @app.route('/yield-prediction')
 def yield_prediction():
     return render_template('yield_prediction.html')
+
+@app.route('/irrigation-planner')
+def irrigation_planner():
+    return render_template('irrigation.html')
+
+@app.route('/api/smart-irrigation', methods=['POST'])
+def api_smart_irrigation():
+    try:
+        data = request.json
+        crop = data.get('crop')
+        soil = data.get('soil')
+        moisture = float(data.get('moisture'))
+        
+        # Logic for Smart Irrigation
+        # 1. Determine water needs based on crop and soil
+        water_needs = {
+            'Rice': {'base': 10, 'sensitivity': 'High'},
+            'Maize': {'base': 6, 'sensitivity': 'Medium'},
+            'Wheat': {'base': 5, 'sensitivity': 'Medium'},
+            'Tomato': {'base': 7, 'sensitivity': 'High'},
+            'Cotton': {'base': 6, 'sensitivity': 'Low'}
+        }
+        
+        soil_factor = {'Sandy': 1.2, 'Loamy': 1.0, 'Clay': 0.8} # Sandy needs more water freq, Clay less
+        
+        need = water_needs.get(crop, {'base': 5}).get('base') * soil_factor.get(soil, 1.0)
+        
+        # 2. Simulate 7-day weather forecast (Mock Data)
+        import random
+        days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+        schedule = []
+        
+        current_moisture = moisture
+        
+        for day in days:
+            # Simulating weather
+            temp = random.randint(20, 35)
+            rain_chance = random.random()
+            is_rain = rain_chance > 0.7
+            
+            action = "Wait"
+            amount = ""
+            weather_icon = "fa-sun"
+            
+            if is_rain:
+                weather_icon = "fa-cloud-rain"
+                current_moisture += 20 # Rain adds moisture
+                action = "Rain"
+            else:
+                # Evaporation
+                current_moisture -= (temp / 5) 
+                
+                if current_moisture < 40: # Threshold
+                    action = "Water"
+                    amount = f"{round(need, 1)} mm"
+                    current_moisture += 30 # Irrigation adds moisture
+            
+            # Cap moisture
+            current_moisture = min(100, max(0, current_moisture))
+            
+            schedule.append({
+                'day': day,
+                'temp': temp,
+                'weather_icon': weather_icon,
+                'action': action,
+                'amount': amount
+            })
+            
+        advice = f"Based on {crop} in {soil} soil with {moisture}% initial moisture."
+        
+        return jsonify({'success': True, 'schedule': schedule, 'advice': advice})
+
+    except Exception as e:
+        return jsonify({'success': False, 'error': str(e)})
+
+@app.route('/market-insights')
+def market_insights():
+    return render_template('market.html')
+
+@app.route('/api/download-report', methods=['POST'])
+def download_report():
+    try:
+        data = request.json
+        report_type = data.get('report_type', 'General Report')
+        report_data = data.get('data', {})
+        advice = data.get('advice', '')
+        
+        pdf_buffer = create_report(report_type, report_data, advice)
+        
+        return send_file(
+            pdf_buffer,
+            as_attachment=True,
+            download_name=f"{report_type.replace(' ', '_')}_Report.pdf",
+            mimetype='application/pdf'
+        )
+    except Exception as e:
+        return jsonify({'success': False, 'error': str(e)})
 
 @app.route('/disease-prediction')
 def disease_prediction():

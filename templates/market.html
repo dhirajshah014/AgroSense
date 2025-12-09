@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Market Insights{% endblock %}
+
+{% block content %}
+<div class="glass-panel" style="max-width: 1000px; margin: 0 auto; padding: 2rem;">
+    <h2 class="card-title"><i class="fa-solid fa-chart-line card-icon"></i> AgroMarket Insights</h2>
+    <p class="card-desc">Track real-time market trends and price fluctuations to maximize your profit.</p>
+
+    <div class="dashboard-grid" style="margin-top: 2rem;">
+        <div class="glass-panel" style="padding: 1.5rem;">
+            <canvas id="priceChart"></canvas>
+        </div>
+
+        <div class="glass-panel" style="padding: 1.5rem;">
+            <h3 style="margin-bottom: 1rem;">Current Market Rates</h3>
+            <div id="marketList" style="display: flex; flex-direction: column; gap: 1rem;">
+                <!-- Market items injected here -->
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Simulated Market Data
+    const crops = ['Maize', 'Rice', 'Wheat', 'Potato', 'Tomato'];
+    const basePrices = { 'Maize': 2500, 'Rice': 3200, 'Wheat': 2800, 'Potato': 1500, 'Tomato': 4000 }; // per quintal
+
+    // Generate random trend data
+    function generateTrend(base) {
+        let data = [];
+        let current = base;
+        for (let i = 0; i < 7; i++) {
+            let change = (Math.random() - 0.5) * 200;
+            current += change;
+            data.push(Math.round(current));
+        }
+        return data;
+    }
+
+    // Initialize Chart
+    const ctx = document.getElementById('priceChart').getContext('2d');
+    const chart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+            datasets: crops.map((crop, index) => ({
+                label: crop,
+                data: generateTrend(basePrices[crop]),
+                borderColor: ['#2ecc71', '#3498db', '#e74c3c', '#f1c40f', '#9b59b6'][index],
+                tension: 0.4,
+                fill: false
+            }))
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { labels: { color: '#ecf0f1' } },
+                title: { display: true, text: '7-Day Price Trend (₹/Quintal)', color: '#ecf0f1' }
+            },
+            scales: {
+                y: { grid: { color: 'rgba(255,255,255,0.1)' }, ticks: { color: '#bdc3c7' } },
+                x: { grid: { color: 'rgba(255,255,255,0.1)' }, ticks: { color: '#bdc3c7' } }
+            }
+        }
+    });
+
+    // Populate List
+    const list = document.getElementById('marketList');
+    crops.forEach(crop => {
+        const price = basePrices[crop];
+        const change = (Math.random() * 5).toFixed(1);
+        const isUp = Math.random() > 0.5;
+
+        list.innerHTML += `
+        <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 0.5rem; border-bottom: 1px solid rgba(255,255,255,0.1);">
+            <div>
+                <div style="font-weight: 600;">${crop}</div>
+                <div style="font-size: 0.8rem; color: var(--text-muted);">Avg: ₹${price}/q</div>
+            </div>
+            <div style="text-align: right;">
+                <div style="font-weight: 600;">₹${(price + (isUp ? 50 : -50))}</div>
+                <div style="font-size: 0.8rem; color: ${isUp ? '#2ecc71' : '#e74c3c'};">
+                    <i class="fa-solid fa-arrow-${isUp ? 'trend-up' : 'trend-down'}"></i> ${change}%
+                </div>
+            </div>
+        </div>
+    `;
+    });
+</script>
+{% endblock %}

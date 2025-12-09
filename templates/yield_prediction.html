@@ -1,76 +1,111 @@
 {% extends "base.html" %}
 
-{% block title %}Crop Yield Prediction - AgriPredict{% endblock %}
+{% block title %}Yield Prediction{% endblock %}
 
 {% block content %}
-<section class="prediction-container">
-    <div class="container">
-        <div class="row justify-content-center">
-            <div class="col-lg-8">
-                <div class="prediction-card">
-                    <div class="text-center mb-4">
-                        <h2 class="text-plant-primary">
-                            <i class="fas fa-chart-line me-3"></i>Crop Yield Prediction
-                        </h2>
-                        <p class="text-muted">Enter your farm conditions to get accurate yield predictions</p>
-                    </div>
+<div class="glass-panel" style="max-width: 800px; margin: 0 auto; padding: 2rem;">
+    <h2 class="card-title"><i class="fa-solid fa-wheat-awn card-icon"></i> Crop Yield Prediction</h2>
+    <p class="card-desc">Enter the environmental factors to predict the expected crop yield.</p>
 
-                    <form id="yield-prediction-form">
-                        <div class="row">
-                            <div class="col-md-6 mb-3">
-                                <label for="crop" class="form-label">Crop Type</label>
-                                <select class="form-select" id="crop" name="crop" required>
-                                    <option value="">Select Crop</option>
-                                    <option value="Maize">Maize</option>
-                                    <option value="Rice">Rice</option>
-                                    <option value="Potatoes">Potatoes</option>
-                                    <option value="Soybeans">Soybeans</option>
-                                    <option value="Wheat">Wheat</option>
-                                    <option value="Sorghum">Sorghum</option>
-                                </select>
-                            </div>
-                            
-                            <div class="col-md-6 mb-3">
-                                <label for="rainfall" class="form-label">Annual Rainfall (mm)</label>
-                                <input type="number" class="form-control" id="rainfall" name="rainfall" 
-                                       placeholder="e.g., 800" min="0" max="5000" required>
-                            </div>
-                        </div>
-
-                        <div class="row">
-                            <div class="col-md-6 mb-3">
-                                <label for="pesticide" class="form-label">Pesticide Usage (kg/ha)</label>
-                                <input type="number" class="form-control" id="pesticide" name="pesticide" 
-                                       placeholder="e.g., 150" min="0" max="1000" required>
-                            </div>
-                            
-                            <div class="col-md-6 mb-3">
-                                <label for="temperature" class="form-label">Average Temperature (°C)</label>
-                                <input type="number" class="form-control" id="temperature" name="temperature" 
-                                       placeholder="e.g., 25" min="-10" max="50" step="0.1" required>
-                            </div>
-                        </div>
-
-                        <div class="text-center mt-4">
-                            <button type="submit" class="btn btn-success btn-lg">
-                                <i class="fas fa-calculator me-2"></i>Predict Yield
-                            </button>
-                        </div>
-                    </form>
-
-                    <!-- Loading indicator -->
-                    <div id="yield-loading" class="loading mt-4">
-                        <div class="spinner-border text-success" role="status">
-                            <span class="visually-hidden">Loading...</span>
-                        </div>
-                        <p class="mt-2">Analyzing your data...</p>
-                    </div>
-
-                    <!-- Result container -->
-                    <div id="yield-result" class="mt-4" style="display: none;"></div>
-                </div>
-            </div>
+    <form id="yieldForm" class="mt-4">
+        <div class="form-group">
+            <label class="form-label">Crop Type</label>
+            <select class="form-control" name="crop" required>
+                <option value="Maize">Maize</option>
+                <option value="Rice">Rice</option>
+                <option value="Wheat">Wheat</option>
+                <option value="Potatoes">Potatoes</option>
+                <option value="Soybeans">Soybeans</option>
+            </select>
         </div>
+
+        <div class="form-group">
+            <label class="form-label">Average Rainfall (mm)</label>
+            <input type="number" class="form-control" name="rainfall" placeholder="e.g. 1200" required>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">Pesticide Usage (tonnes)</label>
+            <input type="number" class="form-control" name="pesticide" placeholder="e.g. 50" required>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">Average Temperature (°C)</label>
+            <input type="number" class="form-control" name="temperature" placeholder="e.g. 25" step="0.1" required>
+        </div>
+
+        <button type="submit" class="btn-primary">Predict Yield</button>
+    </form>
+
+    <div id="result" class="result-box">
+        <h3>Prediction Result</h3>
+        <p id="predictionText"></p>
+        <button id="downloadBtn" class="btn-primary"
+            style="margin-top: 1rem; background: var(--accent-blue); width: auto;">
+            <i class="fa-solid fa-file-pdf"></i> Download Report
+        </button>
     </div>
-</section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.getElementById('yieldForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const formData = new FormData(e.target);
+        const data = Object.fromEntries(formData.entries());
+
+        try {
+            const response = await fetch('/api/predict-yield', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            const result = await response.json();
+
+            const resultBox = document.getElementById('result');
+            const resultText = document.getElementById('predictionText');
+
+            if (result.success) {
+                resultText.innerHTML = `<strong>${result.message}</strong>`;
+                resultBox.classList.add('show');
+
+                // Handle Download
+                document.getElementById('downloadBtn').onclick = async () => {
+                    const reportData = {
+                        report_type: 'Yield Prediction Report',
+                        data: { ...data, 'Predicted Yield': result.message },
+                        advice: 'Based on the provided environmental factors, this is the estimated yield. Consider optimizing fertilizer usage to potentially increase this value.'
+                    };
+
+                    try {
+                        const res = await fetch('/api/download-report', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(reportData)
+                        });
+
+                        if (res.ok) {
+                            const blob = await res.blob();
+                            const url = window.URL.createObjectURL(blob);
+                            const a = document.createElement('a');
+                            a.href = url;
+                            a.download = 'Yield_Report.pdf';
+                            document.body.appendChild(a);
+                            a.click();
+                            a.remove();
+                        }
+                    } catch (err) {
+                        console.error('Download failed', err);
+                    }
+                };
+            } else {
+                resultText.innerHTML = `<span style="color: #e74c3c;">Error: ${result.error}</span>`;
+                resultBox.classList.add('show');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    });
+</script>
 {% endblock %}

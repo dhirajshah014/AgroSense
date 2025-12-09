@@ -1,217 +1,79 @@
 {% extends "base.html" %}
 
+{% block title %}Home - AgroSense{% endblock %}
+
 {% block content %}
 <!-- Hero Section -->
-<section class="hero-section">
-    <div class="hero-overlay"></div>
-    <div class="container">
-        <div class="row align-items-center min-vh-100">
-            <div class="col-lg-6">
-                <div class="hero-content">
-                    <h1 class="hero-title">
-                        Smart Agriculture with 
-                        <span class="text-gradient">AI Predictions</span>
-                    </h1>
-                    <p class="hero-description">
-                        Revolutionize your farming with cutting-edge AI technology. Get accurate crop yield predictions, 
-                        disease alerts, fertilizer recommendations, and weather forecasts all in one platform.
-                    </p>
-                    <div class="hero-buttons">
-                        <a href="{{ url_for('yield_prediction') }}" class="btn btn-primary btn-lg me-3">
-                            <i class="fas fa-chart-line me-2"></i>Start Predicting
-                        </a>
-                        <a href="{{ url_for('about') }}" class="btn btn-outline-light btn-lg">
-                            <i class="fas fa-info-circle me-2"></i>Learn More
-                        </a>
-                    </div>
-                </div>
-            </div>
-            <div class="col-lg-6">
-                <div class="hero-image">
-                    <div class="floating-card card-1">
-                        <i class="fas fa-seedling"></i>
-                        <span>95% Accuracy</span>
-                    </div>
-                    <div class="floating-card card-2">
-                        <i class="fas fa-leaf"></i>
-                        <span>Disease Detection</span>
-                    </div>
-                    <div class="floating-card card-3">
-                        <i class="fas fa-cloud-sun"></i>
-                        <span>Weather Forecast</span>
-                    </div>
-                </div>
-            </div>
+<div class="hero-section">
+    <h1 class="hero-title">Revolutionizing Agriculture<br>with Artificial Intelligence</h1>
+    <p class="hero-subtitle">Empowering farmers with data-driven insights for higher yields, smarter irrigation, and
+        sustainable growth.</p>
+
+    <div class="hero-stats">
+        <div class="stat-item glass-panel" style="padding: 1.5rem; min-width: 150px;">
+            <span class="stat-number">95%</span>
+            <span class="stat-label">Accuracy</span>
+        </div>
+        <div class="stat-item glass-panel" style="padding: 1.5rem; min-width: 150px;">
+            <span class="stat-number">5+</span>
+            <span class="stat-label">AI Models</span>
+        </div>
+        <div class="stat-item glass-panel" style="padding: 1.5rem; min-width: 150px;">
+            <span class="stat-number">24/7</span>
+            <span class="stat-label">Availability</span>
         </div>
     </div>
-</section>
+</div>
 
-<!-- Features Section -->
-<section class="features-section">
-    <div class="container">
-        <div class="row text-center mb-5">
-            <div class="col-lg-8 mx-auto">
-                <h2 class="section-title">Powerful Features for Modern Farming</h2>
-                <p class="section-description">
-                    Leverage the power of artificial intelligence to make informed decisions and maximize your agricultural productivity.
-                </p>
-            </div>
-        </div>
-        
-        <div class="row g-4">
-            <div class="col-lg-3 col-md-6">
-                <div class="feature-card" data-aos="fade-up" data-aos-delay="100">
-                    <div class="feature-icon">
-                        <i class="fas fa-search-plus"></i>
-                    </div>
-                    <h4>Crop Recommendation</h4>
-                    <p>Get AI-powered suggestions for the best crops to grow based on your soil, climate, and farming conditions.</p>
-                    <a href="{{ url_for('crop_recommendation') }}" class="feature-link">Try Now <i class="fas fa-arrow-right"></i></a>
-                </div>
-            </div>
-            <div class="col-lg-3 col-md-6">
-                <div class="feature-card" data-aos="fade-up" data-aos-delay="100">
-                    <div class="feature-icon">
-                        <i class="fas fa-chart-line"></i>
-                    </div>
-                    <h4>Yield Prediction</h4>
-                    <p>Predict crop yields with high accuracy using weather data, soil conditions, and historical patterns.</p>
-                    <a href="{{ url_for('yield_prediction') }}" class="feature-link">Try Now <i class="fas fa-arrow-right"></i></a>
-                </div>
-            </div>
-            
-            <div class="col-lg-3 col-md-6">
-                <div class="feature-card" data-aos="fade-up" data-aos-delay="200">
-                    <div class="feature-icon">
-                        <i class="fas fa-bug"></i>
-                    </div>
-                    <h4>Disease Detection</h4>
-                    <p>Early detection and prevention of crop diseases to protect your harvest and reduce losses.</p>
-                    <a href="{{ url_for('disease_prediction') }}" class="feature-link">Try Now <i class="fas fa-arrow-right"></i></a>
-                </div>
-            </div>
-            
-            <div class="col-lg-3 col-md-6">
-                <div class="feature-card" data-aos="fade-up" data-aos-delay="300">
-                    <div class="feature-icon">
-                        <i class="fas fa-flask"></i>
-                    </div>
-                    <h4>Fertilizer Guide</h4>
-                    <p>Get personalized fertilizer recommendations based on crop type, soil condition, and growth stage.</p>
-                    <a href="{{ url_for('fertilizer_recommendation') }}" class="feature-link">Try Now <i class="fas fa-arrow-right"></i></a>
-                </div>
-            </div>
-            
-            <div class="col-lg-2-4 col-md-6">
-                <div class="feature-card" data-aos="fade-up" data-aos-delay="400">
-                    <div class="feature-icon">
-                        <i class="fas fa-cloud-sun"></i>
-                    </div>
-                    <h4>Weather Forecast</h4>
-                    <p>Advanced weather predictions to help you plan farming activities and protect your crops.</p>
-                    <a href="{{ url_for('weather_prediction') }}" class="feature-link">Try Now <i class="fas fa-arrow-right"></i></a>
-                </div>
-            </div>
+<!-- Features Grid -->
+<h2 style="text-align: center; margin-bottom: 2rem; font-size: 2rem;">Our Intelligent Modules</h2>
 
-            <div class="col-lg-2-4 col-md-6">
-                <div class="feature-card" data-aos="fade-up" data-aos-delay="50">
-                    <div class="feature-icon">
-                        <i class="fas fa-users"></i>
-                    </div>
-                    <h4>Farmer Connect</h4>
-                    <p>Join our community of farmers to share knowledge, experiences, and grow together.</p>
-                    <a href="{{ url_for('farmer_connect') }}" class="feature-link">Join Now <i class="fas fa-arrow-right"></i></a>
-                </div>
-            </div>
-        
-
-
-
-        </div>
+<div class="dashboard-grid">
+    <!-- Yield Prediction Card -->
+    <div class="feature-card glass-panel" onclick="window.location.href='{{ url_for('yield_prediction') }}'">
+        <i class="fa-solid fa-wheat-awn card-icon"></i>
+        <h3 class="card-title">Crop Yield Predictor</h3>
+        <p class="card-desc">Estimate your harvest potential with precision using historical data and environmental
+            factors.</p>
     </div>
-</section>
 
-<!-- Stats Section -->
-<section class="stats-section">
-    <div class="container">
-        <div class="row text-center">
-            <div class="col-lg-3 col-md-6 mb-4">
-                <div class="stat-item">
-                    <div class="stat-number" data-count="10000">0</div>
-                    <div class="stat-label">Happy Farmers</div>
-                </div>
-            </div>
-            <div class="col-lg-3 col-md-6 mb-4">
-                <div class="stat-item">
-                    <div class="stat-number" data-count="95">0</div>
-                    <div class="stat-suffix">%</div>
-                    <div class="stat-label">Prediction Accuracy</div>
-                </div>
-            </div>
-            <div class="col-lg-3 col-md-6 mb-4">
-                <div class="stat-item">
-                    <div class="stat-number" data-count="50">0</div>
-                    <div class="stat-suffix">+</div>
-                    <div class="stat-label">Crop Types</div>
-                </div>
-            </div>
-            <div class="col-lg-3 col-md-6 mb-4">
-                <div class="stat-item">
-                    <div class="stat-number" data-count="24">0</div>
-                    <div class="stat-suffix">/7</div>
-                    <div class="stat-label">Support Available</div>
-                </div>
-            </div>
-        </div>
+    <!-- Disease Prediction Card -->
+    <div class="feature-card glass-panel" onclick="window.location.href='{{ url_for('disease_prediction') }}'">
+        <i class="fa-solid fa-virus card-icon"></i>
+        <h3 class="card-title">Disease Risk Assessment</h3>
+        <p class="card-desc">Proactively detect disease risks before they spread, ensuring crop health and safety.</p>
     </div>
-</section>
 
-<!-- How It Works Section -->
-<section class="how-it-works-section">
-    <div class="container">
-        <div class="row text-center mb-5">
-            <div class="col-lg-8 mx-auto">
-                <h2 class="section-title">How It Works</h2>
-                <p class="section-description">
-                    Our AI-powered platform makes agricultural predictions simple and accurate in just three steps.
-                </p>
-            </div>
-        </div>
-        
-        <div class="row align-items-center">
-            <div class="col-lg-4">
-                <div class="process-step text-center">
-                    <div class="step-number">1</div>
-                    <div class="step-icon">
-                        <i class="fas fa-upload"></i>
-                    </div>
-                    <h4>Input Data</h4>
-                    <p>Enter your farm details, crop information, and environmental conditions through our user-friendly interface.</p>
-                </div>
-            </div>
-            
-            <div class="col-lg-4">
-                <div class="process-step text-center">
-                    <div class="step-number">2</div>
-                    <div class="step-icon">
-                        <i class="fas fa-brain"></i>
-                    </div>
-                    <h4>AI Analysis</h4>
-                    <p>Our advanced machine learning algorithms analyze your data and generate accurate predictions and recommendations.</p>
-                </div>
-            </div>
-            
-            <div class="col-lg-4">
-                <div class="process-step text-center">
-                    <div class="step-number">3</div>
-                    <div class="step-icon">
-                        <i class="fas fa-chart-pie"></i>
-                    </div>
-                    <h4>Get Results</h4>
-                    <p>Receive detailed insights, predictions, and actionable recommendations to optimize your farming practices.</p>
-                </div>
-            </div>
-        </div>
+    <!-- Fertilizer Recommendation Card -->
+    <div class="feature-card glass-panel" onclick="window.location.href='{{ url_for('fertilizer_recommendation') }}'">
+        <i class="fa-solid fa-flask card-icon"></i>
+        <h3 class="card-title">Fertilizer Advisor</h3>
+        <p class="card-desc">Scientific fertilizer recommendations tailored to your soil's specific nutrient needs.</p>
     </div>
-</section>
+
+    <!-- Smart Irrigation Card -->
+    <div class="feature-card glass-panel" onclick="window.location.href='{{ url_for('irrigation_planner') }}'">
+        <i class="fa-solid fa-faucet-drip card-icon"></i>
+        <h3 class="card-title">Smart Irrigation Planner</h3>
+        <p class="card-desc">Optimize water usage with AI-generated schedules based on real-time weather conditions.</p>
+    </div>
+
+    <!-- Market Trends Card -->
+    <div class="feature-card glass-panel" onclick="window.location.href='{{ url_for('market_insights') }}'">
+        <i class="fa-solid fa-chart-line card-icon"></i>
+        <h3 class="card-title">AgroMarket Insights</h3>
+        <p class="card-desc">Stay ahead of the curve with real-time market price trends and profitability analysis.</p>
+    </div>
+
+    <!-- Weather Prediction Card -->
+    <div class="feature-card glass-panel" onclick="window.location.href='{{ url_for('weather_prediction') }}'">
+        <i class="fa-solid fa-cloud-sun card-icon"></i>
+        <h3 class="card-title">Weather Forecast</h3>
+        <p class="card-desc">Long-term rainfall and weather pattern analysis for better seasonal planning.</p>
+    </div>
+</div>
+
+<div style="margin-top: 5rem; text-align: center; color: var(--text-muted);">
+    <p>&copy; 2025 AgroSense AI. Cultivating the Future.</p>
+</div>
 {% endblock %}

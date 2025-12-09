@@ -1,0 +1,12 @@
+Flask
+numpy>=1.26.0
+pandas>=2.1.0
+scikit-learn>=1.3.2
+joblib
+matplotlib
+seaborn
+Werkzeug
+Jinja2
+MarkupSafe
+itsdangerous
+click
