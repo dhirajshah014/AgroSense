@@ -4,7 +4,9 @@ import os
 
 class PredictionModels:
     def __init__(self):
-        self.models_dir = 'models/'
+        # Use absolute path relative to this file to avoid CWD issues
+        base_dir = os.path.dirname(os.path.abspath(__file__))
+        self.models_dir = os.path.join(base_dir, '')
         self.yield_model = None
         self.disease_model = None
         self.weather_model = None
@@ -15,23 +17,23 @@ class PredictionModels:
         """Load all trained models"""
         try:
             # Load yield prediction model
-            if os.path.exists(f'{self.models_dir}yield_prediction_model.pkl'):
-                self.yield_model = joblib.load(f'{self.models_dir}yield_prediction_model.pkl')
-                self.yield_scaler = joblib.load(f'{self.models_dir}yield_scaler.pkl')
+            if os.path.exists(os.path.join(self.models_dir, 'yield_prediction_model.pkl')):
+                self.yield_model = joblib.load(os.path.join(self.models_dir, 'yield_prediction_model.pkl'))
+                self.yield_scaler = joblib.load(os.path.join(self.models_dir, 'yield_scaler.pkl'))
             
             # Load disease prediction model
-            if os.path.exists(f'{self.models_dir}disease_prediction_model.pkl'):
-                self.disease_model = joblib.load(f'{self.models_dir}disease_prediction_model.pkl')
-                self.disease_scaler = joblib.load(f'{self.models_dir}disease_scaler.pkl')
-                self.disease_encoder = joblib.load(f'{self.models_dir}disease_encoder.pkl')
+            if os.path.exists(os.path.join(self.models_dir, 'disease_prediction_model.pkl')):
+                self.disease_model = joblib.load(os.path.join(self.models_dir, 'disease_prediction_model.pkl'))
+                self.disease_scaler = joblib.load(os.path.join(self.models_dir, 'disease_scaler.pkl'))
+                self.disease_encoder = joblib.load(os.path.join(self.models_dir, 'disease_encoder.pkl'))
             
             # Load weather model
-            if os.path.exists(f'{self.models_dir}weather_model.pkl'):
-                self.weather_model = joblib.load(f'{self.models_dir}weather_model.pkl')
+            if os.path.exists(os.path.join(self.models_dir, 'weather_model.pkl')):
+                self.weather_model = joblib.load(os.path.join(self.models_dir, 'weather_model.pkl'))
             
             # Load fertilizer recommender
-            if os.path.exists(f'{self.models_dir}fertilizer_recommender.pkl'):
-                self.fertilizer_recommender = joblib.load(f'{self.models_dir}fertilizer_recommender.pkl')
+            if os.path.exists(os.path.join(self.models_dir, 'fertilizer_recommender.pkl')):
+                self.fertilizer_recommender = joblib.load(os.path.join(self.models_dir, 'fertilizer_recommender.pkl'))
                 
         except Exception as e:
             print(f"Error loading models: {e}")
